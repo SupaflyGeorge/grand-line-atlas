@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grand Line Atlas — V2.5.1 One Piece Font</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/one-piece" rel="stylesheet">
+<style>
+:root{
+  --bg:#050d14;--panel:#0c171dcc;--panel-solid:#0c171d;--gold:#d5b074;--paper:#f5e7c9;
+  --muted:#9fa9ad;--line:#8e724466;--accent:#e8c98a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:Inter,system-ui,Arial,sans-serif;overflow:hidden}
+#app{position:relative;width:100%;height:100%}
+#webgl{position:absolute;inset:0}
+#labels{position:absolute;inset:0;pointer-events:none}
+.poi-label{position:absolute;transform:translate(-50%,-100%);background:#09131acc;border:1px solid #d9b77a66;color:#f6e7c6;padding:6px 9px;font:12px/1.2 Inter,system-ui;border-radius:8px;white-space:nowrap;box-shadow:0 6px 25px #0006;pointer-events:auto;cursor:pointer}
+.poi-label.active{border-color:#f4d293;background:#0c1d28ee}
+header{position:absolute;left:24px;top:20px;z-index:4;pointer-events:none;padding:10px 14px 12px;border-radius:14px;background:linear-gradient(110deg,#071018f4,#132331be 70%,#13233130);backdrop-filter:blur(8px);max-width:min(44vw,520px)}
+header small{display:block;font:10px/1 system-ui;letter-spacing:5px;color:var(--gold);margin-bottom:8px}
+header h1{margin:0 0 7px;font-family:'One Piece','Cinzel',Georgia,serif;font-size:clamp(30px,4.1vw,58px);line-height:.95;font-weight:400;color:var(--paper);letter-spacing:.02em;text-shadow:0 2px 0 #3a2b16, 0 8px 24px rgba(0,0,0,.35)}
+header .sub{font:12px/1.3 system-ui;letter-spacing:3px;color:#d4dde1;text-transform:uppercase}
+#legend{position:absolute;left:26px;top:152px;z-index:4;background:#0a141bc9;border:1px solid #896e4166;border-radius:12px;padding:12px 13px;font:11px/1.9 system-ui;color:#d3d8d9;backdrop-filter:blur(7px)}
+#legend b{color:var(--gold)}
+#status{position:absolute;top:18px;right:390px;z-index:4;background:#0a141bd9;border:1px solid #886f4366;border-radius:999px;padding:8px 12px;font:12px/1 system-ui;color:#d8d8cf;display:flex;align-items:center;gap:10px;backdrop-filter:blur(10px)}
+#status .version{color:#f2d39a;border-left:1px solid #8a734c;padding-left:10px;letter-spacing:.08em}
+#controls{position:absolute;right:388px;bottom:22px;z-index:4;display:flex;flex-direction:column;gap:8px}
+#controls button,#localBar button,#localBar select,#sidebar button,#search{appearance:none;border:1px solid #8c724666;background:#0c171de8;color:#f1e2c1;border-radius:10px;padding:10px 12px;font:13px/1 Inter,system-ui}
+#controls button:hover,#localBar button:hover,#sidebar button:hover{background:#152330}
+#controls button{min-width:56px}
+#sidebar{position:absolute;right:0;top:0;width:360px;height:100%;background:linear-gradient(180deg,#17252c,#101920 70%);border-left:1px solid #7f6a43;z-index:4;display:flex;flex-direction:column;color:var(--paper);box-shadow:-12px 0 36px #0007}
+#sidebar .head{padding:22px 20px 14px;border-bottom:1px solid #c7a66d33}
+#sidebar .head small{display:block;font:10px/1 system-ui;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+#sidebar .head h2{margin:0 0 12px;font:normal 28px/1.05 'One Piece','Cinzel',Georgia,serif;letter-spacing:.02em}
+#search{width:100%;margin-bottom:10px}
+#tabs{display:flex;gap:8px}
+#tabs button{flex:1}
+#tabs button.active{background:#c6a15e;color:#12191b}
+#list{flex:1;overflow:auto;padding:12px 20px}
+#list .intro h3{font:normal 19px/1.15 Georgia,serif;color:#f0ddb2;margin:8px 0}
+#list .intro p{font:13px/1.65 system-ui;color:#cdd5d8}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px 0;border:none;border-bottom:1px solid #ae96612a;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.entry:hover{background:#b5944d14}
+.entry strong{display:block;font:normal 17px/1.2 'Cinzel',Georgia,serif;color:#f3e4c2}
+.entry small{display:block;font:11px/1.4 system-ui;color:#aab2b5}
+.entry .arc{font:10px/1 system-ui;color:#a89f89;min-width:26px;text-align:right}
+#detail{display:none;flex:1;overflow:auto;padding:16px 20px 22px}
+#detail .back{border:none;background:none;padding:0;color:var(--gold);font:11px/1 system-ui;letter-spacing:1px;margin-bottom:10px;cursor:pointer}
+#detail h2{font:normal 34px/1 'One Piece','Cinzel',Georgia,serif;margin:8px 0 6px;color:var(--paper);letter-spacing:.02em}
+#detail h3{font:normal 18px/1.2 Georgia,serif;color:#f2d8a3;margin:20px 0 8px}
+#detail p,#detail li{font:13px/1.65 system-ui;color:#ced7d7}
+#detail .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+#detail .card{background:#0b151b;border:1px solid #bc9f6a44;border-radius:12px;padding:11px}
+#detail .card b{display:block;font:10px/1 system-ui;letter-spacing:1px;color:#caab70;margin-bottom:6px}
+#detail .navrow{display:flex;gap:8px;margin-top:20px}
+#detail .navrow button{flex:1}
+#bottomInfo{position:absolute;left:22px;bottom:22px;z-index:4;background:#09131bd9;border:1px solid #8a6f4460;border-radius:14px;padding:12px 14px;color:#ebdfc5;font:13px/1.55 system-ui;max-width:min(48vw,560px);backdrop-filter:blur(8px)}
+#localBar{position:absolute;left:22px;bottom:22px;z-index:5;background:#09131be8;border:1px solid #8a6f4460;border-radius:14px;padding:12px;display:none;min-width:335px;max-width:min(48vw,560px);backdrop-filter:blur(8px)}
+#localBar .row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+#localCaption{font:12px/1.5 system-ui;color:#dae0df}
+#sidebarFooter{padding:11px 20px;border-top:1px solid #c7a66d33;display:flex;justify-content:space-between;align-items:center;font:11px/1.3 system-ui;color:#aaa;gap:8px}
+#sidebarFooter label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#sidebarFooter input{accent-color:#d0ab6b}
+.hidden{display:none!important}
+@media (max-width:900px){
+  #sidebar{width:100%;height:42%;top:auto;bottom:0;border-left:none;border-top:1px solid #7f6a43}
+  #webgl{height:58%}
+  #status{right:14px;top:14px;font-size:10px}
+  #controls{right:12px;bottom:calc(42% + 12px)}
+  header{left:12px;top:12px;max-width:72vw}
+  header h1{font-size:34px}
+  #legend{display:none}
+  #bottomInfo,#localBar{left:12px;bottom:calc(42% + 12px);max-width:70vw}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="webgl"></canvas>
+  <div id="labels"></div>
+  <header>
+    <small>THE GREAT AGE OF PIRACY</small>
+    <h1>Grand Line Atlas</h1>
+    <div class="sub">A ONE PIECE WORLD EXPLORER</div>
+  </header>
+  <div id="legend"><b>━━</b> RED LINE<br><b>┄┄</b> STRAW HAT VOYAGE<br><b>◎</b> SELECTED DESTINATION</div>
+  <div id="status"><span id="modeText">Loading 3D atlas…</span><span class="version">V2.5.1</span></div>
+  <div id="controls">
+    <button id="zoomIn">＋</button>
+    <button id="zoomOut">−</button>
+    <button id="homeBtn">⌂</button>
+    <button id="routeBtn">Voyage</button>
+    <button id="labelsBtn">Labels</button>
+  </div>
+  <div id="bottomInfo">Drag to orbit · Scroll to zoom<br>Visual rework focused on more grounded terrain, stronger landmark identity, and a clearer One Piece globe.</div>
+  <div id="localBar">
+    <div class="row">
+      <button id="returnOrbit">↑ Return to orbit</button>
+      <select id="poiSelect"></select>
+    </div>
+    <div class="row">
+      <button id="streetBtn">Street View</button>
+      <button id="prevPOI">‹ Prev</button>
+      <button id="nextPOI">Next ›</button>
+    </div>
+    <div id="localCaption"></div>
+  </div>
+  <aside id="sidebar">
+    <div class="head">
+      <small>Navigator's log · 37 destinations</small>
+      <h2>Islands &amp; kingdoms</h2>
+      <input id="search" type="search" placeholder="Search island, arc, episode…" />
+      <div id="tabs"><button id="atlasTab" class="active">Atlas</button><button id="voyageTab">Voyage order</button></div>
+    </div>
+    <div id="list"></div>
+    <div id="detail"></div>
+    <div id="sidebarFooter"><label><input type="checkbox" id="spoilerToggle"> Show story spoilers</label><span>Visual prototype</span></div>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const PLACES = [
+  {name:'Foosha Village', lon:-35, lat:-25, arc:'East Blue · Romance Dawn', episodes:'1–3', chapters:'1–7', order:'01', summary:'Luffy’s hometown and the beginning of his journey.', moments:['Shanks inspires Luffy','Luffy sets sail'], poi:['Partys Bar','Foosha Harbor']},
+  {name:'Shells Town', lon:-29, lat:-20, arc:'East Blue · Romance Dawn', episodes:'2–3', chapters:'3–7', order:'01', summary:'A Marine-held town where Luffy meets Zoro.', moments:['Zoro recruited'], poi:['Marine Base','Execution Yard']},
+  {name:'Orange Town', lon:-24, lat:-27, arc:'East Blue · Orange Town', episodes:'4–8', chapters:'8–21', order:'02', summary:'Buggy’s first major clash with the Straw Hats.', moments:['Buggy encounter'], poi:['Town Square','Pet Shop']},
+  {name:'Syrup Village', lon:-18, lat:-19, arc:'East Blue · Syrup Village', episodes:'9–18', chapters:'22–41', order:'03', summary:'Usopp’s home village.', moments:['Usopp joins'], poi:['Kaya Mansion','Village Path']},
+  {name:'Baratie', lon:-13, lat:-22, arc:'East Blue · Baratie', episodes:'19–30', chapters:'42–68', order:'04', summary:'The floating restaurant of Zeff and Sanji.', moments:['Sanji joins'], poi:['Dining Deck','Sea Restaurant']},
+  {name:'Arlong Park', lon:-8, lat:-14, arc:'East Blue · Arlong Park', episodes:'31–44', chapters:'69–95', order:'05', summary:'Nami’s past and liberation.', moments:['Walk to Arlong Park'], poi:['Cocoyasi Village','Arlong Park']},
+  {name:'Loguetown', lon:-5, lat:-7, arc:'East Blue · Loguetown', episodes:'45–53', chapters:'96–100', order:'06', summary:'The town of the beginning and the end.', moments:['Execution platform'], poi:['Execution Platform','Market Street']},
+  {name:'Reverse Mountain', lon:0, lat:0, arc:'Grand Line Entrance', episodes:'61–63', chapters:'101–105', order:'07', summary:'Gateway into the Grand Line.', moments:['Entering the Grand Line'], poi:['Twin Cape','Canal Gate']},
+  {name:'Whisky Peak', lon:12, lat:1, arc:'Whisky Peak', episodes:'64–67', chapters:'106–114', order:'08', summary:'A town of bounty hunters.', moments:['Zoro vs bounty hunters'], poi:['Town Plaza']},
+  {name:'Little Garden', lon:25, lat:-1, arc:'Little Garden', episodes:'70–77', chapters:'115–129', order:'09', summary:'A prehistoric island of giants.', moments:['Dorry and Brogy duel'], poi:['Giant Forest']},
+  {name:'Drum Island', lon:40, lat:1, arc:'Drum Island', episodes:'78–91', chapters:'130–154', order:'10', summary:'Snow-covered kingdom and Chopper’s home.', moments:['Chopper joins'], poi:['Drum Castle','Village']},
+  {name:'Alabasta', lon:58, lat:-1, arc:'Alabasta', episodes:'92–130', chapters:'155–217', order:'11', summary:'A vast desert kingdom torn by civil war.', moments:['Crocodile defeated'], poi:['Alubarna','Rainbase','Sandora River']},
+  {name:'Jaya', lon:76, lat:1, arc:'Jaya', episodes:'144–152', chapters:'218–236', order:'12', summary:'Pirates, mockery, and the road to the sky.', moments:['Bellamy punched'], poi:['Mock Town']},
+  {name:'Skypiea', lon:78, lat:7, arc:'Skypiea', episodes:'153–195', chapters:'237–302', order:'13', summary:'A world in the clouds.', moments:['Enel defeated'], poi:['Upper Yard','Angel Beach']},
+  {name:'Long Ring Long Land', lon:96, lat:1, arc:'Davy Back Fight', episodes:'207–219', chapters:'303–321', order:'14', summary:'Home of the Davy Back Fight.', moments:['Davy Back Fight'], poi:['Game Course']},
+  {name:'Water 7', lon:112, lat:1, arc:'Water 7', episodes:'229–263', chapters:'322–374', order:'15', summary:'A shipwright city of canals.', moments:['Robin leaves','Going Merry crisis'], poi:['Galley-La','Canal District']},
+  {name:'Enies Lobby', lon:125, lat:-2, arc:'Enies Lobby', episodes:'264–312', chapters:'375–430', order:'16', summary:'The judicial island.', moments:['I want to live','CP9 defeated'], poi:['Judicial Tower','Bridge']},
+  {name:'Thriller Bark', lon:146, lat:1, arc:'Thriller Bark', episodes:'337–381', chapters:'442–489', order:'17', summary:'A haunted ship-island.', moments:['Nothing happened'], poi:['Mansion']},
+  {name:'Sabaody', lon:168, lat:-2, arc:'Sabaody', episodes:'385–405', chapters:'490–524', order:'18', summary:'An archipelago beneath giant mangroves.', moments:['Straw Hats separated'], poi:['Auction House','Mangrove Grove']},
+  {name:'Marineford', lon:171, lat:9, arc:'Marineford', episodes:'457–489', chapters:'550–580', order:'19', summary:'The great war of the era.', moments:['Ace dies'], poi:['Execution Plaza','Marine Base']},
+  {name:'Mary Geoise', lon:180, lat:0, arc:'Holy Land', episodes:'878–889', chapters:'903–908', order:'20', summary:'Seat of the Celestial Dragons.', moments:['Reverie'], poi:['Pangaea Castle']},
+  {name:'Fish-Man Island', lon:184, lat:-2, arc:'Fish-Man Island', episodes:'523–574', chapters:'603–653', order:'21', summary:'A kingdom beneath the sea.', moments:['Hody defeated'], poi:['Ryugu Palace']},
+  {name:'Punk Hazard', lon:197, lat:1, arc:'Punk Hazard', episodes:'579–625', chapters:'654–699', order:'22', summary:'A broken laboratory island of fire and ice.', moments:['Caesar defeated'], poi:['Laboratory']},
+  {name:'Dressrosa', lon:216, lat:-1, arc:'Dressrosa', episodes:'629–746', chapters:'700–801', order:'23', summary:'A kingdom of toys, gladiators, and rebellion.', moments:['Doflamingo defeated'], poi:['Royal Palace','Corrida Colosseum']},
+  {name:'Zou', lon:234, lat:2, arc:'Zou', episodes:'751–779', chapters:'802–824', order:'24', summary:'A civilization on the back of Zunesha.', moments:['Raizo is safe'], poi:['Mokomo Dukedom']},
+  {name:'Whole Cake Island', lon:250, lat:-1, arc:'Whole Cake', episodes:'783–877', chapters:'825–902', order:'25', summary:'Totto Land and Big Mom’s territory.', moments:['Wedding crash'], poi:['Whole Cake Chateau']},
+  {name:'Wano', lon:276, lat:1, arc:'Wano Country', episodes:'890–1085', chapters:'909–1057', order:'26', summary:'An isolated nation of samurai and mountain basins.', moments:['Onigashima raid','Gear Five awakens'], poi:['Flower Capital','Bakura Town','Udon District','Mount Fuji','Onigashima'], scene:'wano'},
+  {name:'Egghead', lon:298, lat:-1, arc:'Egghead', episodes:'1086–present', chapters:'1058–present', order:'27', summary:'The futuristic island of Dr. Vegapunk.', moments:['Vegapunk conflict'], poi:['Labophase','Fabriophase']},
+  {name:'Elbaph', lon:320, lat:1, arc:'Elbaph', episodes:'Current', chapters:'Current', order:'28', summary:'The legendary land of giants dominated by the Treasure Tree Adam.', moments:['Arrival at Elbaph'], poi:['Treasure Tree Adam','Giant Harbor','Giant Village','Forest of Giants','Sun World','Upper Branches'], scene:'elbaph'},
+  {name:'Lodestar', lon:342, lat:-1, arc:'Final Log Pose Destination', episodes:'Unknown', chapters:'Unknown', order:'29', summary:'The last island a normal Log Pose can reach.', moments:['Mythic final stop'], poi:['Coast']},
+  {name:'Laugh Tale', lon:353, lat:2, arc:'Final Island', episodes:'Unknown', chapters:'Unknown', order:'30', summary:'The legendary final island.', moments:['Roger found One Piece'], poi:['Hidden Shore']},
+  {name:'Ohara', lon:210, lat:29, arc:'Flashback', episodes:'275–278', chapters:'392–398', order:'31', summary:'The island of scholars.', moments:['Buster Call'], poi:['Tree of Knowledge']},
+  {name:'Flevance', lon:100, lat:30, arc:'Flashback', episodes:'703–704', chapters:'762–763', order:'32', summary:'The White Town.', moments:['Law’s tragedy'], poi:['White District']},
+  {name:'Amazon Lily', lon:169, lat:-12, arc:'Amazon Lily', episodes:'408–421', chapters:'514–524', order:'33', summary:'Island of warrior women.', moments:['Boa Hancock'], poi:['Kuja Village']},
+  {name:'Impel Down', lon:160, lat:-8, arc:'Impel Down', episodes:'422–456', chapters:'525–549', order:'34', summary:'The great underwater prison.', moments:['Prison break'], poi:['Prison Gate']},
+  {name:'God Valley', lon:225, lat:38, arc:'Historical', episodes:'Unknown', chapters:'1095+', order:'35', summary:'The vanished island of legend.', moments:['God Valley Incident'], poi:['Ruins']},
+  {name:'Baterilla', lon:100, lat:-38, arc:'Historical', episodes:'460', chapters:'550', order:'36', summary:'Home of Portgas D. Rouge.', moments:['Ace’s birth'], poi:['Harbor']},
+  {name:'Punk Records?', lon:305, lat:10, arc:'Speculative', episodes:'Current', chapters:'Current', order:'37', summary:'An extra atlas node for ongoing content.', moments:['Speculative'], poi:['Research Node']}
+];
+
+const voyageOrder = [...PLACES.keys()].sort((a,b)=>parseInt(PLACES[a].order)-parseInt(PLACES[b].order));
+
+const app = document.getElementById('app');
+const canvas = document.getElementById('webgl');
+const labelLayer = document.getElementById('labels');
+const modeText = document.getElementById('modeText');
+const bottomInfo = document.getElementById('bottomInfo');
+const localBar = document.getElementById('localBar');
+const localCaption = document.getElementById('localCaption');
+const poiSelect = document.getElementById('poiSelect');
+const search = document.getElementById('search');
+const listEl = document.getElementById('list');
+const detailEl = document.getElementById('detail');
+const spoilerToggle = document.getElementById('spoilerToggle');
+const atlasTab = document.getElementById('atlasTab');
+const voyageTab = document.getElementById('voyageTab');
+
+let currentTab='atlas';
+let selectedIndex=27;
+let detailIndex=-1;
+let showRoute=true;
+let showLabels=true;
+let inLocal=false;
+let streetMode=false;
+let currentPOIIndex=0;
+let activePOIs=[];
+
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x040b12);
+scene.fog = new THREE.FogExp2(0x0a1118, 0.0035);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 4000);
+camera.position.set(0,20,170);
+
+const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x30423a, 1.5); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d4, 2.2); sun.position.set(120,150,140); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.camera.near=1; sun.shadow.camera.far=600; sun.shadow.camera.left=-180; sun.shadow.camera.right=180; sun.shadow.camera.top=180; sun.shadow.camera.bottom=-180; scene.add(sun);
+
+const root = new THREE.Group(); scene.add(root);
+const globeGroup = new THREE.Group();
+const localGroup = new THREE.Group(); localGroup.visible=false;
+root.add(globeGroup, localGroup);
+
+function makeStars(){
+  const geo = new THREE.BufferGeometry();
+  const pts=[];
+  for(let i=0;i<1800;i++){
+    const r=900+Math.random()*900, t=Math.random()*Math.PI*2, p=Math.acos(Math.random()*2-1);
+    pts.push(r*Math.sin(p)*Math.cos(t), r*Math.cos(p), r*Math.sin(p)*Math.sin(t));
+  }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
+  const mat = new THREE.PointsMaterial({color:0xd6e8ff, size:2, sizeAttenuation:false, transparent:true, opacity:0.8});
+  return new THREE.Points(geo,mat);
+}
+scene.add(makeStars());
+
+function fbm2(x,y){
+  // lightweight deterministic pseudo-noise
+  const s = Math.sin(x*12.9898 + y*78.233) * 43758.5453;
+  return s - Math.floor(s);
+}
+function smoothNoise(x,y){
+  const xi=Math.floor(x), yi=Math.floor(y); const xf=x-xi, yf=y-yi;
+  const s=(n)=>n*n*(3-2*n);
+  const a=fbm2(xi,yi), b=fbm2(xi+1,yi), c=fbm2(xi,yi+1), d=fbm2(xi+1,yi+1);
+  const u=s(xf), v=s(yf);
+  return (a*(1-u)+b*u)*(1-v) + (c*(1-u)+d*u)*v;
+}
+function fractal(x,y,o=4){let a=.5,sum=0,n=0; for(let i=0;i<o;i++){sum+=a*smoothNoise(x,y);n+=a;x=x*2.02+11.3;y=y*2.02-3.2;a*=.5;} return sum/n;}
+
+function createGlobeTexture(){
+  const c=document.createElement('canvas'); c.width=2048; c.height=1024; const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#b7d0dc'); g.addColorStop(.48,'#9fc7da'); g.addColorStop(1,'#9ec7d8'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // ocean painterly variation
+  const img = ctx.getImageData(0,0,W,H); const d=img.data;
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const i=(y*W+x)*4; const n=fractal(x/120,y/120,5); const n2=fractal(x/26,y/26,3);
+      d[i]+= (n*18+n2*6)-10; d[i+1]+= (n*10)-4; d[i+2]+= (n*4)-2;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  // grand line route band
+  ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.lineWidth=3;
+  for(const lat of [-10,10]){ ctx.beginPath(); ctx.moveTo(0,H*(90-lat)/180); ctx.lineTo(W,H*(90-lat)/180); ctx.stroke(); }
+  // Red Line broad mountainous vertical ring
+  const drawRed=(cx)=>{ ctx.save(); ctx.beginPath(); for(let y=0;y<=H;y+=4){ const w=52+14*Math.sin(y*.012)+9*Math.sin(y*.037); const xx = cx - w/2 - 10*fractal(3,y/40,4); if(!y) ctx.moveTo(xx,y); else ctx.lineTo(xx,y);} for(let y=H;y>=0;y-=4){ const w=52+14*Math.sin(y*.012+1)+9*Math.sin(y*.037); const xx = cx + w/2 + 10*fractal(5,y/40,4); ctx.lineTo(xx,y);} ctx.closePath(); const lg=ctx.createLinearGradient(cx-30,0,cx+30,0); lg.addColorStop(0,'#7f5039'); lg.addColorStop(.5,'#c38962'); lg.addColorStop(1,'#83543d'); ctx.fillStyle=lg; ctx.fill(); ctx.restore(); }
+  drawRed(0); drawRed(W/2); drawRed(W);
+  // islands stylized and visible from orbit
+  function proj(lon,lat){ return [(lon%360+360)%360/360*W,(90-lat)/180*H]; }
+  function drawIsland(lon,lat,size,seed,type='green'){
+    const [x,y]=proj(lon,lat); const rx=size*7, ry=size*5.2;
+    for(const shift of [-W,0,W]){ ctx.save(); ctx.translate(x+shift,y); ctx.beginPath(); for(let i=0;i<=70;i++){ const t=i/70*Math.PI*2; const r=(0.82+0.24*fractal(Math.cos(t)*2+seed,Math.sin(t)*2+seed,3)); const px=Math.cos(t)*rx*r, py=Math.sin(t)*ry*r; if(!i) ctx.moveTo(px,py); else ctx.lineTo(px,py);} ctx.closePath(); ctx.fillStyle = type==='desert' ? '#d7c48d' : type==='snow' ? '#dbe7ec' : '#d8cf9f'; ctx.fill(); const rg=ctx.createRadialGradient(-rx*.22,-ry*.25,3,0,0,Math.max(rx,ry)); if(type==='desert'){ rg.addColorStop(0,'#eccb8f'); rg.addColorStop(.55,'#b28d58'); rg.addColorStop(1,'#756245'); } else if(type==='snow'){ rg.addColorStop(0,'#f5f8f8'); rg.addColorStop(.55,'#97afb6'); rg.addColorStop(1,'#657d86'); } else { rg.addColorStop(0,'#b1c678'); rg.addColorStop(.45,'#638855'); rg.addColorStop(1,'#3f5d3d'); }
+      ctx.fillStyle=rg; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.stroke(); ctx.restore(); }
+  }
+  PLACES.forEach((p,i)=>{ const size = p.scene==='elbaph'?3.5 : p.scene==='wano'?3.1 : /Alabasta/.test(p.name)?2.8 : /Dressrosa|Water 7|Whole Cake|Egghead/.test(p.name)?2.2 : 1.4; const type = p.name==='Alabasta'?'desert': p.name==='Drum Island'?'snow':'green'; drawIsland(p.lon,p.lat,size,i*7.3,type); });
+  return new THREE.CanvasTexture(c);
+}
+const globeTexture = createGlobeTexture(); globeTexture.anisotropy = renderer.capabilities.getMaxAnisotropy(); globeTexture.wrapS = THREE.RepeatWrapping;
+const globe = new THREE.Mesh(new THREE.SphereGeometry(55,128,64), new THREE.MeshStandardMaterial({map:globeTexture, roughness:0.93, metalness:0.02}));
+globe.receiveShadow=true; globe.castShadow=false; globeGroup.add(globe);
+
+function createCloudTexture(){
+  const c=document.createElement('canvas'); c.width=1024; c.height=512; const ctx=c.getContext('2d');
+  const img=ctx.createImageData(c.width,c.height), d=img.data;
+  for(let y=0;y<c.height;y++) for(let x=0;x<c.width;x++){
+    const i=(y*c.width+x)*4; const a=fractal(x/90,y/65,5); const b=fractal(x/26+14,y/26+4,3); const cov=Math.max(0,Math.min(1,(a*0.72+b*0.28-0.53)*2.9)); const alpha=Math.pow(cov,1.5)*210;
+    d[i]=255; d[i+1]=255; d[i+2]=255; d[i+3]=alpha;
+  }
+  ctx.putImageData(img,0,0);
+  return new THREE.CanvasTexture(c);
+}
+const clouds = new THREE.Mesh(new THREE.SphereGeometry(55.9,96,48), new THREE.MeshLambertMaterial({map:createCloudTexture(), transparent:true, opacity:.68, depthWrite:false}));
+globeGroup.add(clouds);
+const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(57.4,96,48), new THREE.ShaderMaterial({
+  transparent:true, side:THREE.BackSide, depthWrite:false,
+  uniforms:{},
+  vertexShader:`varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.0); vP = mv.xyz; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader:`varying vec3 vN; varying vec3 vP; void main(){ float rim = pow(1.0-max(dot(normalize(vN), normalize(-vP)),0.0),2.8); gl_FragColor = vec4(0.36,0.64,0.92,rim*0.18); }`
+}));
+globeGroup.add(atmosphere);
+
+// route line
+const routePts = voyageOrder.map(i=> latLonToVec3(PLACES[i].lon, PLACES[i].lat, 56.2));
+const routeCurve = new THREE.CatmullRomCurve3(routePts, false, 'catmullrom', 0.4);
+const routeGeo = new THREE.BufferGeometry().setFromPoints(routeCurve.getPoints(800));
+const routeLine = new THREE.Line(routeGeo, new THREE.LineDashedMaterial({color:0xf4ddb0, dashSize:1.2, gapSize:.9, transparent:true, opacity:.85})); routeLine.computeLineDistances(); globeGroup.add(routeLine);
+
+// markers
+const markerGroup = new THREE.Group(); globeGroup.add(markerGroup);
+const markerMap = [];
+PLACES.forEach((p,i)=>{
+  const geo = new THREE.SphereGeometry(i===selectedIndex?1.05:.58, 16, 12);
+  const mat = new THREE.MeshBasicMaterial({color:i===selectedIndex?0xffe2a6:0xf2edda});
+  const m = new THREE.Mesh(geo,mat); m.position.copy(latLonToVec3(p.lon,p.lat,56.4)); markerGroup.add(m); markerMap.push(m);
+});
+
+function latLonToVec3(lon,lat,r){ const lo=THREE.MathUtils.degToRad(lon), la=THREE.MathUtils.degToRad(lat); return new THREE.Vector3(Math.cos(la)*Math.sin(lo), Math.sin(la), Math.cos(la)*Math.cos(lo)).multiplyScalar(r); }
+
+// local scene helpers
+let localState = null;
+let pointerDown=false, dragMode='orbit', lastX=0,lastY=0;
+let globeYaw=-1.13, globePitch=.24, globeDistance=170;
+let targetYaw=globeYaw, targetPitch=globePitch, targetDistance=globeDistance;
+let activeLabelEls=[];
+
+function clearLocal(){
+  while(localGroup.children.length){
+    const o=localGroup.children.pop();
+    if(o.geometry) o.geometry.dispose?.();
+    if(o.material){ Array.isArray(o.material)? o.material.forEach(m=>m.dispose?.()) : o.material.dispose?.(); }
+  }
+  localState = null;
+}
+
+function terrainMaterial(colorA, colorB){
+  return new THREE.MeshStandardMaterial({color:colorA, roughness:.98, metalness:0});
+}
+
+function makeWater(size=2200){
+  const geo = new THREE.PlaneGeometry(size,size,200,200);
+  const mat = new THREE.ShaderMaterial({
+    transparent:false,
+    uniforms:{uTime:{value:0},uDeep:{value:new THREE.Color('#4e94ad')},uShallow:{value:new THREE.Color('#86c9d3')}},
+    vertexShader:`uniform float uTime; varying vec2 vUv; varying float vWave; void main(){ vUv=uv; vec3 p=position; float w = sin((p.x+uTime*14.0)*0.018)*0.65 + sin((p.y-uTime*11.0)*0.022)*0.52 + sin((p.x+p.y+uTime*9.0)*0.013)*0.72; p.z += w; vWave = w; gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0);} `,
+    fragmentShader:`uniform vec3 uDeep; uniform vec3 uShallow; varying vec2 vUv; varying float vWave; void main(){ float f = 0.5 + 0.5*sin((vUv.x+vUv.y)*40.0 + vWave*2.0); vec3 col = mix(uDeep,uShallow,clamp(vWave*0.22+0.55,0.0,1.0)); col += vec3(0.05,0.08,0.09)*pow(f,8.0); gl_FragColor = vec4(col,1.0);} `
+  });
+  const mesh = new THREE.Mesh(geo,mat); mesh.rotation.x=-Math.PI/2; mesh.receiveShadow=true; return mesh;
+}
+
+function makeRoad(points,width=4,color='#9a9079'){
+  const shapePts=[];
+  for(let i=0;i<points.length;i++){
+    const p=points[i], p0=points[Math.max(0,i-1)], p1=points[Math.min(points.length-1,i+1)];
+    const dx=p1.x-p0.x, dz=p1.z-p0.z; const len=Math.hypot(dx,dz)||1; const nx=dz/len, nz=-dx/len;
+    shapePts.push({left:new THREE.Vector3(p.x+nx*width/2,p.y+.18,p.z+nz*width/2), right:new THREE.Vector3(p.x-nx*width/2,p.y+.18,p.z-nz*width/2)});
+  }
+  const verts=[]; const idx=[];
+  shapePts.forEach((s,i)=>{ verts.push(s.left.x,s.left.y,s.left.z,s.right.x,s.right.y,s.right.z); if(i<shapePts.length-1){ const a=i*2; idx.push(a,a+2,a+1,a+1,a+2,a+3);} });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(verts,3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.MeshStandardMaterial({color, roughness:1});
+  const mesh = new THREE.Mesh(g,m); mesh.receiveShadow=true; return mesh;
+}
+
+function makeHouse(x,y,z,scale=1.8,theme='village'){
+  const group = new THREE.Group();
+  const wallCol = theme==='wano' ? 0xe7d7bf : theme==='giant' ? 0xa6825d : 0xcdba97;
+  const roofCol = theme==='wano' ? 0x364e66 : theme==='giant' ? 0x7f5337 : 0x845844;
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(4.2*scale,2.7*scale,3.4*scale), new THREE.MeshStandardMaterial({color:wallCol,roughness:.97}));
+  wall.position.y=1.35*scale; wall.castShadow=wall.receiveShadow=true; group.add(wall);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4*scale,1.8*scale,4), new THREE.MeshStandardMaterial({color:roofCol,roughness:.94}));
+  roof.position.y=3.4*scale; roof.rotation.y=Math.PI/4; roof.castShadow=roof.receiveShadow=true; group.add(roof);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(.8*scale,1.35*scale,.12*scale), new THREE.MeshStandardMaterial({color:0x4f3524,roughness:1}));
+  door.position.set(0,.68*scale,1.73*scale); group.add(door);
+  for(const sx of [-1,1]){ const win = new THREE.Mesh(new THREE.BoxGeometry(.72*scale,.55*scale,.1*scale), new THREE.MeshStandardMaterial({color:0x6b8797, emissive:0x1b2831, roughness:.6})); win.position.set(1.15*sx*scale,1.5*scale,1.73*scale); group.add(win); }
+  group.position.set(x,y,z); return group;
+}
+
+function makeTree(x,y,z,s=1.3,canopyColor=0x55784a){
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.38*s,2.5*s,10), new THREE.MeshStandardMaterial({color:0x6a4a33,roughness:1})); trunk.position.y=1.25*s; trunk.castShadow=trunk.receiveShadow=true; g.add(trunk);
+  for(let i=0;i<6;i++){
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(.9*s*(.75+Math.random()*.35), 18, 16), new THREE.MeshStandardMaterial({color:canopyColor+Math.floor(Math.random()*0x111111), roughness:1}));
+    const ang = i/6*Math.PI*2; blob.position.set(Math.cos(ang)*.6*s*(i<5?1:.2), 2.55*s+(Math.random()-.5)*.22*s, Math.sin(ang)*.6*s*(i<5?1:.2)); blob.scale.y=.75+Math.random()*.18; blob.castShadow=blob.receiveShadow=true; g.add(blob);
+  }
+  g.position.set(x,y,z); return g;
+}
+
+function makeRock(x,y,z,s=1.0){
+  const geo = new THREE.IcosahedronGeometry(1.0*s, 2); const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){ const v=new THREE.Vector3().fromBufferAttribute(pos,i).normalize().multiplyScalar((0.8+Math.random()*.45)*s); pos.setXYZ(i,v.x,v.y,v.z); }
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:0x8d8574,roughness:1})); mesh.position.set(x,y,z); mesh.castShadow=mesh.receiveShadow=true; return mesh;
+}
+
+function makePOI(name,x,y,z,desc=''){ return {name, pos:new THREE.Vector3(x,y,z), desc}; }
+
+function buildElbaph(){
+  const group = new THREE.Group();
+  const size=560, segments=220;
+  const geo = new THREE.PlaneGeometry(size,size,segments,segments); geo.rotateX(-Math.PI/2);
+  const pos = geo.attributes.position; const colors=[];
+  const heightFn=(x,z)=>{
+    const r=Math.hypot(x,z); let h=28 - r*0.075 + Math.max(0,1-r/160)*28 + Math.max(0,1-Math.hypot(x-75,z+35)/120)*35;
+    h += (fractal((x+300)/44,(z+200)/44,5)-.5)*16; return Math.max(0,h);
+  };
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), z=pos.getZ(i), y=heightFn(x,z); pos.setY(i,y);
+    const n=(fractal((x+300)/70,(z+400)/70,3)); const c=new THREE.Color().setRGB(0.34+n*0.12,0.47+n*0.20,0.28+n*0.10); if(y<5)c.setRGB(0.84,0.81,0.69); colors.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors,3)); geo.computeVertexNormals();
+  const terrain = new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})); terrain.receiveShadow=terrain.castShadow=true; group.add(terrain);
+  const water = makeWater(); water.position.y=1.5; group.add(water);
+  const roads=[];
+  const villageBase=[];
+  for(let i=0;i<16;i++){ const x=-145 + (i%8)*18; const z=170 + Math.floor(i/8)*18; const y=heightFn(x,z); group.add(makeHouse(x,y,z,1.6,'giant')); villageBase.push(new THREE.Vector3(x,y,z)); }
+  roads.push(makeRoad(villageBase.map(v=>new THREE.Vector3(v.x, v.y, v.z-8)), 4.5));
+  roads.push(makeRoad([new THREE.Vector3(-110,heightFn(-110,120),120),new THREE.Vector3(-55,heightFn(-55,90),90),new THREE.Vector3(0,heightFn(0,50),50)], 4));
+  roads.forEach(r=>group.add(r));
+  for(let i=0;i<140;i++){ const x=(Math.random()-.5)*330, z=(Math.random()-.5)*330, y=heightFn(x,z); if(y>2 && Math.hypot(x+100,z-175)>75){ group.add(makeTree(x,y,z,1+Math.random()*1.4,0x4f7548)); }}
+  for(let i=0;i<55;i++){ const x=(Math.random()-.5)*420, z=(Math.random()-.5)*420, y=heightFn(x,z); if(y<3||Math.hypot(x,z)>240) continue; group.add(makeRock(x,y+1.2,z,0.8+Math.random()*2.4)); }
+  // harbor
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(10,1.2,42), new THREE.MeshStandardMaterial({color:0x6f4d35,roughness:1})); pier.position.set(-165,2,240); pier.receiveShadow=pier.castShadow=true; group.add(pier);
+  for(const dz of [-16,-8,0,8,16]){ const post = new THREE.Mesh(new THREE.BoxGeometry(1.1,8,1.1), new THREE.MeshStandardMaterial({color:0x5f422f,roughness:1})); post.position.set(-165,4,240+dz); group.add(post);}  
+  // Adam tree
+  const treeGroup = new THREE.Group();
+  const trunkMat = new THREE.MeshStandardMaterial({color:0x7b5a41, roughness:1});
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(19,28,180,24,8), trunkMat); trunk.position.y=105; trunk.castShadow=trunk.receiveShadow=true; treeGroup.add(trunk);
+  for(let i=0;i<10;i++){
+    const a=i/10*Math.PI*2; const rootGeo=new THREE.CylinderGeometry(4,7,68,12,1); const root = new THREE.Mesh(rootGeo,trunkMat); root.position.set(Math.cos(a)*34,26,Math.sin(a)*34); root.rotation.z=Math.PI/2.25; root.rotation.y=a; root.castShadow=root.receiveShadow=true; treeGroup.add(root);
+  }
+  const decks=[];
+  const deckLevels=[65,102,135];
+  deckLevels.forEach((yy,idx)=>{
+    const deck = new THREE.Mesh(new THREE.CylinderGeometry(22-idx*2,24-idx*2,3,18), new THREE.MeshStandardMaterial({color:0x8b6d47,roughness:1})); deck.position.y=yy; deck.castShadow=deck.receiveShadow=true; treeGroup.add(deck); decks.push(deck);
+    for(let i=0;i<10-idx*2;i++){
+      const a=i/(10-idx*2)*Math.PI*2; const r=18-idx; const x=Math.cos(a)*r,z=Math.sin(a)*r; const house=makeHouse(x,yy+2,z,1.2,'giant'); treeGroup.add(house);
+    }
+  });
+  const branchMat = trunkMat;
+  for(let level=0; level<3; level++){
+    const by=70+level*34;
+    for(let i=0;i<6;i++){
+      const a=i/6*Math.PI*2 + level*0.35; const len=58-level*7;
+      const branch = new THREE.Mesh(new THREE.CylinderGeometry(2.4,6.2,len,12,1), branchMat); branch.position.set(Math.cos(a)*len*.35,by+len*.14,Math.sin(a)*len*.35); branch.rotation.z=Math.PI/2.65; branch.rotation.y=a; branch.castShadow=branch.receiveShadow=true; treeGroup.add(branch);
+      for(let j=0;j<18;j++){ const ang=Math.random()*Math.PI*2; const rad=(8+Math.random()*17); const h=by+22+Math.random()*18; const canopy=new THREE.Mesh(new THREE.SphereGeometry(6+Math.random()*7,18,16), new THREE.MeshStandardMaterial({color:0x527346+Math.floor(Math.random()*0x111111), roughness:1})); canopy.position.set(Math.cos(a)*len*0.72 + Math.cos(ang)*rad, h, Math.sin(a)*len*0.72 + Math.sin(ang)*rad); canopy.scale.y=.72+Math.random()*0.22; canopy.castShadow=canopy.receiveShadow=true; treeGroup.add(canopy); }
+    }
+  }
+  for(let j=0;j<34;j++){ const ang=Math.random()*Math.PI*2; const rad=Math.random()*22; const canopy=new THREE.Mesh(new THREE.SphereGeometry(10+Math.random()*9,18,16), new THREE.MeshStandardMaterial({color:0x4d7045+Math.floor(Math.random()*0x111111), roughness:1})); canopy.position.set(Math.cos(ang)*rad,182+Math.random()*14,Math.sin(ang)*rad); canopy.scale.y=.7+Math.random()*0.2; canopy.castShadow=canopy.receiveShadow=true; treeGroup.add(canopy); }
+  group.add(treeGroup);
+  const pois=[
+    makePOI('Island overview',0,35,0,'Aerial overview of Elbaph.'),
+    makePOI('Treasure Tree Adam',0,140,0,'The colossal tree dominating Elbaph.'),
+    makePOI('Adam Tree · roots',0,35,0,'The base and root structure of the Adam Tree.'),
+    makePOI('Sun World',0,103,0,'Illustrative giant settlement around the middle tier.'),
+    makePOI('Upper Branches',0,142,0,'Upper residential and lookout platforms.'),
+    makePOI('Forest of Giants',-88,heightFn(-88,80)+8,80,'A heavily wooded slope of Elbaph.'),
+    makePOI('Giant Harbor',-165,7,240,'Harbor settlement at the coastline.'),
+    makePOI('Giant Village',-84,heightFn(-84,166)+10,166,'Main giant settlement at ground level.')
+  ];
+  return {group, terrain, water, heightFn, pois, sceneName:'Elbaph', summary:'Reworked hero scene: stronger terrain relief, larger Adam Tree, harbor, giant village, and branch settlements.', streetY:2.5,
+    streetPoints:[new THREE.Vector3(-155,heightFn(-155,192)+2.5,192), new THREE.Vector3(-110,heightFn(-110,135)+2.5,135), new THREE.Vector3(-65,heightFn(-65,95)+2.5,95)]};
+}
+
+function buildWano(){
+  const group = new THREE.Group();
+  const size=620, seg=240;
+  const geo=new THREE.PlaneGeometry(size,size,seg,seg); geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position; const colors=[];
+  const heightFn=(x,z)=>{
+    const mount = Math.max(0,1-Math.hypot(x+20,z+120)/160); const mount2 = Math.max(0,1-Math.hypot(x+50,z+90)/95); const town = Math.max(0,1-Math.hypot(x-20,z-32)/105);
+    let h = 22 - Math.hypot(x,z)*0.06 + mount*118 + mount2*44 + town*15 + (fractal((x+300)/58,(z+170)/58,5)-.5)*12; return Math.max(0,h);
+  };
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), z=pos.getZ(i), y=heightFn(x,z); pos.setY(i,y);
+    const c=new THREE.Color();
+    if(y<5)c.setRGB(.86,.83,.72); else if(y>92)c.setRGB(.95,.95,.94); else c.setRGB(.38,.53,.33);
+    if(y>35 && y<92){ c.offsetHSL(0,0,0.02+fractal(x/50,z/50,3)*.03); }
+    colors.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors,3)); geo.computeVertexNormals();
+  const terrain = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({vertexColors:true, roughness:1})); terrain.castShadow=terrain.receiveShadow=true; group.add(terrain);
+  const water = makeWater(); water.position.y=1.5; group.add(water);
+  // Flower capital
+  const capital=[];
+  for(let r=0;r<5;r++) for(let c=0;c<8;c++){
+    const x=-30 + c*14 + (r%2)*5, z=52 + r*13; const y=heightFn(x,z); const h=makeHouse(x,y,z,1.25,'wano'); group.add(h); capital.push(new THREE.Vector3(x,y,z));
+  }
+  for(let i=0;i<24;i++){ const x=-45+Math.random()*120, z=35+Math.random()*72; const y=heightFn(x,z); group.add(makeTree(x,y,z,0.9+Math.random()*0.55,0xcba0b8)); }
+  const castle = makeHouse(20,heightFn(20,45),45,3.4,'wano'); group.add(castle);
+  castle.children.forEach(c=>{ if(c.geometry && c.geometry.type==='ConeGeometry') c.material.color.set(0x2e4154); });
+  const road1 = makeRoad([new THREE.Vector3(-5,heightFn(-5,160),160),new THREE.Vector3(0,heightFn(0,120),120),new THREE.Vector3(8,heightFn(8,80),80),new THREE.Vector3(12,heightFn(12,55),55)],4,'#8d8470'); group.add(road1);
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(12,1.2,58), new THREE.MeshStandardMaterial({color:0x6c4c35,roughness:1})); pier.position.set(-118,2,194); pier.castShadow=pier.receiveShadow=true; group.add(pier);
+  // mountain shrine
+  const shrine = makeHouse(-62,heightFn(-62,-118),-118,2.0,'wano'); group.add(shrine);
+  // Onigashima detailed-ish rocky skull island
+  const oniGroup = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.IcosahedronGeometry(34,3), new THREE.MeshStandardMaterial({color:0x6d6259,roughness:1})); base.scale.set(1.2,.85,1.0); base.castShadow=base.receiveShadow=true; oniGroup.add(base);
+  const hornL = new THREE.Mesh(new THREE.ConeGeometry(6,34,10), new THREE.MeshStandardMaterial({color:0xd2b282,roughness:1})); hornL.position.set(-18,22,-6); hornL.rotation.z=.65; hornL.castShadow=hornL.receiveShadow=true; oniGroup.add(hornL);
+  const hornR = hornL.clone(); hornR.position.x=18; hornR.rotation.z=-.65; oniGroup.add(hornR);
+  const eye1 = new THREE.Mesh(new THREE.SphereGeometry(7,16,12), new THREE.MeshStandardMaterial({color:0x181514,roughness:1})); eye1.position.set(-10,2,21); oniGroup.add(eye1); const eye2=eye1.clone(); eye2.position.x=10; oniGroup.add(eye2);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(21,9,8), new THREE.MeshStandardMaterial({color:0x1e1b19,roughness:1})); mouth.position.set(0,-12,24); oniGroup.add(mouth);
+  oniGroup.position.set(205,10,-28); group.add(oniGroup);
+  for(let i=0;i<110;i++){ const x=(Math.random()-.5)*340, z=(Math.random()-.5)*340, y=heightFn(x,z); if(y>2 && Math.hypot(x-10,z-55)>35) group.add(makeTree(x,y,z,0.8+Math.random()*0.7, 0x4f7449)); }
+  for(let i=0;i<55;i++){ const x=(Math.random()-.5)*420, z=(Math.random()-.5)*420, y=heightFn(x,z); if(y<2||Math.hypot(x,z)>280) continue; group.add(makeRock(x,y+1.2,z,1+Math.random()*2)); }
+  const pois=[
+    makePOI('Island overview',0,42,0,'Aerial overview of Wano Country.'),
+    makePOI('Flower Capital',20,heightFn(20,45)+12,45,'Capital city and center of the Fire Festival.'),
+    makePOI('Bakura Town',-12,heightFn(-12,86)+9,86,'Illustrative urban district below the capital.'),
+    makePOI('Udon District',-102,heightFn(-102,110)+8,110,'Industrial / prison region representation.'),
+    makePOI('Mount Fuji',-54,heightFn(-54,-120)+22,-120,'Dominant mountain and shrine landmark.'),
+    makePOI('Onigashima',205,26,-28,'The island fortress central to the raid.'),
+    makePOI('Coastline',-140,heightFn(-140,138)+6,138,'Coastal viewpoint and harbor approach.')
+  ];
+  return {group, terrain, water, heightFn, pois, sceneName:'Wano Country', summary:'Reworked hero scene: stronger mountain silhouette, denser Flower Capital, cherry blossom district, roads, and a fuller Onigashima landmark.', streetY:2.5,
+    streetPoints:[new THREE.Vector3(-110,heightFn(-110,155)+2.5,155), new THREE.Vector3(-52,heightFn(-52,110)+2.5,110), new THREE.Vector3(5,heightFn(5,68)+2.5,68), new THREE.Vector3(18,heightFn(18,45)+2.5,45)]};
+}
+
+function buildGeneric(place){
+  const group = new THREE.Group();
+  const size=520, seg=180;
+  const geo=new THREE.PlaneGeometry(size,size,seg,seg); geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position; const colors=[];
+  const heightFn=(x,z)=>{ let h=18 - Math.hypot(x,z)*0.06 + Math.max(0,1-Math.hypot(x+40,z+55)/130)*42 + (fractal((x+100)/46,(z+100)/46,4)-.5)*10; return Math.max(0,h); };
+  for(let i=0;i<pos.count;i++){ const x=pos.getX(i), z=pos.getZ(i), y=heightFn(x,z); pos.setY(i,y); const c=new THREE.Color(); if(y<5)c.setRGB(.85,.81,.71); else c.setRGB(.39,.56,.35); colors.push(c.r,c.g,c.b);} geo.setAttribute('color', new THREE.Float32BufferAttribute(colors,3)); geo.computeVertexNormals();
+  const terrain=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true, roughness:1})); terrain.castShadow=terrain.receiveShadow=true; group.add(terrain);
+  const water=makeWater(); water.position.y=1.5; group.add(water);
+  for(let i=0;i<60;i++){ const x=(Math.random()-.5)*300,z=(Math.random()-.5)*300,y=heightFn(x,z); if(y>2) group.add(makeTree(x,y,z,0.8+Math.random()*0.8,0x4e744a)); }
+  for(let i=0;i<18;i++){ const x=-80+(i%6)*14,z=105+Math.floor(i/6)*14,y=heightFn(x,z); group.add(makeHouse(x,y,z,1.25,/Wano/.test(place.name)?'wano':'village')); }
+  const pois=[makePOI('Island overview',0,28,0,'Aerial overview.'), makePOI(place.poi[0]||'Settlement',-30,heightFn(-30,96)+8,96,'Illustrative local landmark.'), makePOI('Coastline',-120,heightFn(-120,110)+5,110,'Coastal viewpoint.')];
+  return {group, terrain, water, heightFn, pois, sceneName:place.name, summary:'A cleaned-up generic reconstruction used while hero scenes are reserved for key islands.', streetY:2.5, streetPoints:[new THREE.Vector3(-110,heightFn(-110,120)+2.5,120), new THREE.Vector3(-40,heightFn(-40,92)+2.5,92)]};
+}
+
+function buildLocalScene(index){
+  clearLocal();
+  const place=PLACES[index];
+  const built = place.scene==='elbaph' ? buildElbaph() : place.scene==='wano' ? buildWano() : buildGeneric(place);
+  localGroup.add(built.group);
+  localState = built;
+  activePOIs = built.pois;
+  currentPOIIndex = 0;
+  updatePOISelect();
+  setPOI(0, true);
+  localGroup.visible=true; globeGroup.visible=false; inLocal=true; streetMode=false;
+  bottomInfo.classList.add('hidden');
+  localBar.style.display='block';
+  modeText.textContent='Expedition mode';
+  localCaption.textContent = `${built.sceneName} — ${built.summary}`;
+}
+
+function updatePOISelect(){
+  poiSelect.innerHTML='';
+  activePOIs.forEach((p,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=p.name; poiSelect.appendChild(o); });
+}
+
+function setPOI(idx, instant=false){
+  if(!localState) return; currentPOIIndex = (idx+activePOIs.length)%activePOIs.length; poiSelect.value = currentPOIIndex;
+  const poi = activePOIs[currentPOIIndex];
+  localCaption.textContent = `${localState.sceneName} · ${poi.name} — ${poi.desc}`;
+  if(streetMode){
+    const sp = localState.streetPoints[Math.min(currentPOIIndex, localState.streetPoints.length-1)] || localState.streetPoints[0];
+    camera.position.copy(sp); camera.lookAt(poi.pos);
+  } else {
+    const focus = poi.pos.clone();
+    const offset = new THREE.Vector3(0, 32 + currentPOIIndex*0.5, 84 + currentPOIIndex*2.2);
+    camera.position.copy(focus.clone().add(offset)); camera.lookAt(focus);
+  }
+}
+
+function returnToOrbit(){
+  localGroup.visible=false; globeGroup.visible=true; inLocal=false; streetMode=false; labelLayer.innerHTML=''; activeLabelEls=[];
+  localBar.style.display='none'; bottomInfo.classList.remove('hidden'); modeText.textContent='WebGL 3D globe';
+}
+
+function toggleStreet(){
+  if(!localState) return; streetMode=!streetMode; document.getElementById('streetBtn').textContent = streetMode ? 'Exit Street View' : 'Street View';
+  setPOI(currentPOIIndex, true);
+}
+
+function updateLabels(){
+  labelLayer.innerHTML=''; activeLabelEls=[];
+  if(!showLabels) return;
+  if(inLocal && localState){
+    activePOIs.forEach((poi,i)=>{
+      const pos = poi.pos.clone().project(camera); if(pos.z>1) return;
+      const x = (pos.x*0.5+0.5)*window.innerWidth; const y = (-pos.y*0.5+0.5)*window.innerHeight;
+      if(x<0||x>window.innerWidth||y<0||y>window.innerHeight) return;
+      const el=document.createElement('button'); el.className='poi-label'+(i===currentPOIIndex?' active':''); el.textContent=poi.name; el.style.left=`${x}px`; el.style.top=`${y}px`; el.onclick=(e)=>{e.stopPropagation(); setPOI(i,true);} ; labelLayer.appendChild(el); activeLabelEls.push(el);
+    });
+  } else if(!inLocal){
+    PLACES.forEach((p,i)=>{
+      if(i!==selectedIndex && ![0,11,15,18,22,26,27,29].includes(i)) return;
+      const world = markerMap[i].getWorldPosition(new THREE.Vector3()).project(camera); if(world.z>1) return;
+      const x=(world.x*0.5+0.5)*window.innerWidth, y=(-world.y*0.5+0.5)*window.innerHeight; if(x<0||x>window.innerWidth||y<0||y>window.innerHeight) return;
+      const el=document.createElement('button'); el.className='poi-label'+(i===selectedIndex?' active':''); el.textContent=p.name; el.style.left=`${x}px`; el.style.top=`${y}px`; el.onclick=(e)=>{e.stopPropagation(); focusPlace(i); showDetail(i);} ; labelLayer.appendChild(el);
+    });
+  }
+}
+
+function focusPlace(i){
+  selectedIndex=i;
+  markerMap.forEach((m,idx)=>{ m.material.color.setHex(idx===i?0xffe2a6:0xf2edda); m.scale.setScalar(idx===i?1.4:1); });
+  const p = PLACES[i];
+  const v = latLonToVec3(p.lon,p.lat,55); const sph = new THREE.Spherical().setFromVector3(v.clone().normalize());
+  targetYaw = Math.atan2(v.x,v.z);
+  targetPitch = Math.PI/2 - sph.phi;
+  targetDistance = 132;
+  modeText.textContent='WebGL 3D globe';
+}
+
+// UI panel
+function esc(s){ return String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+function renderList(){
+  detailEl.style.display='none'; listEl.style.display='block';
+  atlasTab.classList.toggle('active', currentTab==='atlas'); voyageTab.classList.toggle('active', currentTab==='voyage');
+  const q=search.value.trim().toLowerCase();
+  let order=currentTab==='voyage' ? voyageOrder : [...PLACES.keys()].sort((a,b)=>parseInt(PLACES[a].order)-parseInt(PLACES[b].order));
+  const filtered=order.filter(i=> !q || [PLACES[i].name, PLACES[i].arc, PLACES[i].episodes, PLACES[i].chapters].join(' ').toLowerCase().includes(q));
+  listEl.innerHTML=`<div class="intro"><small class="eyebrow">A world beyond the horizon</small><h3>Choose your destination</h3><p>Select a port on the globe or browse the atlas. This rework prioritizes a clearer globe, stronger terrain, and more believable local landmarks.</p><div style="font:11px system-ui;color:#afab9d;margin:14px 0 4px">${filtered.length} destinations</div></div>`+
+    filtered.map(i=>`<button class="entry" data-i="${i}"><span><strong>${esc(PLACES[i].name)}</strong><small>${esc(PLACES[i].arc)}</small></span><span class="arc">${PLACES[i].order}</span></button>`).join('');
+  listEl.querySelectorAll('.entry').forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.i; showDetail(i); focusPlace(i); });
+}
+function showDetail(i){ detailIndex=i; const p=PLACES[i]; listEl.style.display='none'; detailEl.style.display='block';
+  const orderIndex=voyageOrder.indexOf(i);
+  detailEl.innerHTML=`<button class="back">← Back to atlas</button><small style="font:10px system-ui;letter-spacing:2px;color:#d0aa67">ARC ${p.order} · ${esc(p.arc)}</small><h2>${esc(p.name)}</h2><p>${esc(p.summary)}</p><div class="grid"><div class="card"><b>ANIME EPISODES</b><span>${esc(p.episodes)}</span></div><div class="card"><b>MANGA CHAPTERS</b><span>${esc(p.chapters)}</span></div></div><h3>Landmarks</h3><p>${p.poi.map(esc).join(' · ')}</p><h3>Key moments</h3>${spoilerToggle.checked?`<ul>${p.moments.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:`<p>Story spoilers hidden. Enable “Show story spoilers” below to reveal key moments.</p>`}<div class="navrow"><button id="flyBtn">Explore in 3D</button><button id="focusBtn">Focus on globe</button></div>${orderIndex>=0?`<div class="navrow"><button id="prevBtn" ${orderIndex===0?'disabled':''}>‹ Previous</button><button id="nextBtn" ${orderIndex===voyageOrder.length-1?'disabled':''}>Next ›</button></div>`:''}`;
+  detailEl.querySelector('.back').onclick=renderList;
+  detailEl.querySelector('#focusBtn').onclick=()=>focusPlace(i);
+  detailEl.querySelector('#flyBtn').onclick=()=>{ selectedIndex=i; buildLocalScene(i); };
+  const prev=detailEl.querySelector('#prevBtn'), next=detailEl.querySelector('#nextBtn');
+  if(prev) prev.onclick=()=>showDetail(voyageOrder[orderIndex-1]); if(next) next.onclick=()=>showDetail(voyageOrder[orderIndex+1]);
+}
+renderList(); showDetail(selectedIndex); focusPlace(selectedIndex);
+search.addEventListener('input', renderList); atlasTab.onclick=()=>{ currentTab='atlas'; renderList(); }; voyageTab.onclick=()=>{ currentTab='voyage'; renderList(); };
+spoilerToggle.onchange=()=>{ if(detailIndex>=0) showDetail(detailIndex); };
+
+// interaction
+canvas.addEventListener('pointerdown',e=>{pointerDown=true; lastX=e.clientX; lastY=e.clientY;});
+window.addEventListener('pointerup',()=>pointerDown=false);
+window.addEventListener('pointermove',e=>{ if(!pointerDown) return; const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY; if(inLocal && streetMode){ camera.rotation.order='YXZ'; camera.rotation.y -= dx*0.0035; camera.rotation.x -= dy*0.0028; camera.rotation.x = Math.max(-1.2,Math.min(1.2,camera.rotation.x)); } else if(inLocal){ const target = activePOIs[currentPOIIndex]?.pos || new THREE.Vector3(); const offset = camera.position.clone().sub(target); const sph = new THREE.Spherical().setFromVector3(offset); sph.theta -= dx*0.005; sph.phi = Math.max(0.25, Math.min(Math.PI/2.1, sph.phi + dy*0.005)); camera.position.copy(target.clone().add(new THREE.Vector3().setFromSpherical(sph))); camera.lookAt(target); } else { targetYaw -= dx*0.004; targetPitch = Math.max(-1.1, Math.min(1.1, targetPitch - dy*0.004)); } });
+canvas.addEventListener('wheel',e=>{ e.preventDefault(); if(inLocal && streetMode){ camera.fov = Math.max(30, Math.min(82, camera.fov + e.deltaY*0.02)); camera.updateProjectionMatrix(); } else if(inLocal){ const focus = activePOIs[currentPOIIndex]?.pos || new THREE.Vector3(); const dir = camera.position.clone().sub(focus).normalize(); const dist = camera.position.distanceTo(focus); const next = Math.max(18, Math.min(280, dist + e.deltaY*0.05)); camera.position.copy(focus.clone().add(dir.multiplyScalar(next))); camera.lookAt(focus); } else { targetDistance = Math.max(96, Math.min(240, targetDistance + e.deltaY*0.08)); } }, {passive:false});
+
+window.addEventListener('keydown',e=>{ if(!(inLocal && streetMode && localState)) return; const f=new THREE.Vector3(); camera.getWorldDirection(f); f.y=0; f.normalize(); const r=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize(); const speed=3.2; if(['w','arrowup'].includes(e.key.toLowerCase())) camera.position.add(f.multiplyScalar(speed)); if(['s','arrowdown'].includes(e.key.toLowerCase())) camera.position.add(f.multiplyScalar(-speed)); if(['a','arrowleft'].includes(e.key.toLowerCase())) camera.position.add(r.multiplyScalar(speed)); if(['d','arrowright'].includes(e.key.toLowerCase())) camera.position.add(r.multiplyScalar(-speed)); if(e.key==='Escape') toggleStreet(); });
+
+// buttons
+const $=id=>document.getElementById(id);
+$('zoomIn').onclick=()=>{ if(inLocal) camera.position.multiplyScalar(.92); else targetDistance=Math.max(96,targetDistance-10); };
+$('zoomOut').onclick=()=>{ if(inLocal) camera.position.multiplyScalar(1.08); else targetDistance=Math.min(240,targetDistance+10); };
+$('homeBtn').onclick=()=>{ if(inLocal) returnToOrbit(); else { targetYaw=-1.13; targetPitch=.24; targetDistance=170; } };
+$('routeBtn').onclick=()=>{ showRoute=!showRoute; routeLine.visible=showRoute; };
+$('labelsBtn').onclick=()=>{ showLabels=!showLabels; updateLabels(); };
+$('returnOrbit').onclick=returnToOrbit;
+$('streetBtn').onclick=toggleStreet;
+$('prevPOI').onclick=()=>setPOI(currentPOIIndex-1);
+$('nextPOI').onclick=()=>setPOI(currentPOIIndex+1);
+poiSelect.onchange=()=>setPOI(+poiSelect.value,true);
+
+function animate(t){
+  requestAnimationFrame(animate);
+  const time=t*0.001;
+  clouds.rotation.y += 0.0007;
+  if(inLocal && localState){
+    localState.water.material.uniforms.uTime.value = time;
+  } else {
+    globeYaw += (targetYaw-globeYaw)*0.08; globePitch += (targetPitch-globePitch)*0.08; globeDistance += (targetDistance-globeDistance)*0.08;
+    camera.position.set(Math.sin(globeYaw)*Math.cos(globePitch)*globeDistance, Math.sin(globePitch)*globeDistance, Math.cos(globeYaw)*Math.cos(globePitch)*globeDistance);
+    camera.lookAt(0,0,0);
+  }
+  renderer.render(scene,camera);
+  updateLabels();
+}
+requestAnimationFrame(animate);
+
+window.addEventListener('resize',()=>{ renderer.setSize(window.innerWidth,window.innerHeight); camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); updateLabels(); });
+
+modeText.textContent='WebGL 3D globe';
+
+</script>
+</body>
+</html>
